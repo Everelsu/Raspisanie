@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta http-equiv="Content-Language" content="ru">
+<meta http-equiv=Content-Type content="text/html; charset=UTF-8">
+<title>Расписание учебных занятий – Экспресс-расписание</title>
+<meta name="keywords" content="расписание, занятие, расписание учебных занятий, программа, Экспресс-расписание, веб-страница">
+<meta name="description" content="Страницы для веб-просмотра расписания учебных занятий. Программа &quot;Экспресс-расписание&quot;. Батищев П.С.">
+<meta name="viewport" content="width=device-width, initial-scale=0.6, maximum-scale=1.0">
+<link rel="stylesheet" type="text/css" href="style.css">
+</head>
+
+<body>
+<script>
+// Синхронно, до отрисовки: чтобы кнопки не мигали
+(function(){
+	try {
+		var v = JSON.parse(localStorage.getItem("expressTimetableUiToggles") || "{}");
+		var cl = document.documentElement.classList;
+		var def = getComputedStyle(document.documentElement).getPropertyValue("--blur-default").trim();
+		var blurOn;
+		if (def === "off") {
+			// --blur-default: off - прозрачность выключена у всех принудительно, что бы
+			// посетитель ни сохранял себе раньше; сам сохранённый выбор при этом не стирается
+			// и снова начнёт действовать, как только --blur-default вернут в on.
+			blurOn = false;
+		} else {
+			// --blur-default: on (или не задано) - у каждого посетителя работает его
+			// собственный выбор, если он его делал; если нет - прозрачность включена.
+			blurOn = (typeof v.noBlur === "boolean") ? !v.noBlur : true;
+		}
+		if (!blurOn) cl.add("no-blur");
+		if (v.hidePrint) cl.add("hide-print-btn");
+	} catch (e) {}
+})();
+</script>
+<div class="top-head">
+	<a class="brand" title="Программа для автоматизации составления расписания учебных занятий">
+		<span class="ico">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+		</span>
+		<span class="lbl">Экспресс-расписание</span>
+	</a>
+
+	<div class="top-toggles">
+		<button type="button" class="toggle-btn" id="toggleBlurBtn" title="Отключить прозрачность и размытие шапки при скролле" aria-pressed="false">
+						<svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+						<svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path><line x1="3" y1="3" x2="21" y2="21"></line></svg>
+						<span class="lbl">Прозрачность</span>
+					</button>
+	</div>
+
+	<script>
+	(function(){
+		var blurBtn = document.getElementById("toggleBlurBtn");
+		var printBtn = document.getElementById("toggleHidePrintBtn");
+		if (!blurBtn && !printBtn) return;
+		var STORAGE_KEY = "expressTimetableUiToggles";
+		var html = document.documentElement;
+
+		function readState(){
+			try {
+				return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+			} catch (e) { return {}; }
+		}
+		function writeState(v){
+			try { localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); } catch (e) {}
+		}
+		function syncButton(btn, on){
+			btn.classList.toggle("active", on);
+			btn.setAttribute("aria-pressed", on ? "true" : "false");
+		}
+		function bindToggle(btn, cls, key){
+			if (!btn) return;
+			syncButton(btn, html.classList.contains(cls));
+			btn.addEventListener("click", function(){
+				var on = !html.classList.contains(cls);
+				html.classList.toggle(cls, on);
+				syncButton(btn, on);
+				var s = readState(); s[key] = on; writeState(s);
+			});
+		}
+		bindToggle(blurBtn, "no-blur", "noBlur");
+		bindToggle(printBtn, "hide-print-btn", "hidePrint");
+	})();
+	</script>
+</div>
+
+<div class="sticky-head">
+<div class="head-inner">
+	<nav class="tabs">
+		<span class="cur" data-tab="index">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+			<span class="lbl">Расписание</span>
+		</span>
+		<a data-tab="day" href="hg.htm" title="Текущее (фактическое) расписание на 1 день">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+			<span class="lbl">Один день</span>
+		</a>
+		<a data-tab="week" title="Текущее (фактическое) расписание" href="cg.htm">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path></svg>
+			<span class="lbl">Неделя</span>
+		</a>
+		<a data-tab="main" href="bg.htm">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+			<span class="lbl">Основное</span>
+		</a>
+		<a data-tab="totals" href="vg.htm">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+			<span class="lbl">Итоги</span>
+		</a>
+	</nav>
+
+</div>
+</div>
+
+<script>
+// Начальная страница учитывает настройки вкладок (--tab-* в начале style.css):
+// - если вкладка "Расписание" скрыта, сразу открывается первая из видимых вкладок;
+// - описания скрытых вкладок на этой странице не показываются.
+(function(){
+	var tabs = document.querySelectorAll("nav.tabs [data-tab]");
+	var hidden = [], first = null, indexHidden = false;
+	for (var i = 0; i < tabs.length; i++){
+		var tab = tabs[i], key = tab.getAttribute("data-tab");
+		if (getComputedStyle(tab).display === "none") {
+			hidden.push(key);
+			if (key === "index") indexHidden = true;
+		} else if (!first && key !== "index" && tab.tagName === "A") {
+			first = tab;
+		}
+	}
+	if (indexHidden && first) { location.replace(first.href); return; }
+	if (hidden.length) {
+		var css = "";
+		for (var j = 0; j < hidden.length; j++) css += '[data-tab-info="' + hidden[j] + '"]{ display: none !important; }';
+		var st = document.createElement("style");
+		st.textContent = css;
+		document.head.appendChild(st);
+	}
+})();
+</script>
+
+<div class="lrg">
+
+	<div class=lrg2>
+
+		<h1><span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>Расписание учебных занятий</h1>
+
+		<p>На этих страницах Вы найдёте <b>расписание учебных занятий</b> Вашего учебного заведения.</p>
+		<p>Страницы формирует сотрудник, ответственный за составление расписания (диспетчер, либо зам. директора по учебной работе), и от того, насколько часто он будет это делать, настолько более актуальна будет информация, представленная здесь. На страницах указана <b>дата и время обновления</b> информации. Страницы формируются аналогично как для средних специальных учебных заведений, так и для школ и учреждений начального профессионального образования.</p>
+		<p>Эта страница является <b>начальной страницей</b> и служит она для входа в систему страниц, на которых отображено расписание. Текст, представленный на этой странице, может быть изменён учебным заведением по своему усмотрению.</p>
+		<p>Для просмотра расписания нажмите на гиперссылки, расположенные в <b>верхней части страницы</b>. Ниже будет пояснено их назначение.</p>
+
+		<ul>
+		<li data-tab-info="day"><b>Один день</b> – текущее расписание на один день. В начале дня – это фактическое расписание на сегодня, а во второй половине дня – это расписание на завтра.</li>
+		<li data-tab-info="week"><b>Неделя</b> – текущее расписание на несколько дней. Текущее расписание – это фактическое расписание, по которому работает учебное заведение. Текущее расписание получается путём копирования основного расписания нужное количество раз. Затем в текущее расписание вносятся все необходимые изменения, связанные с отсутствием (болезнь, командировка) преподавателей и др. Таким образом, текущее расписание – это основное с изменениями.</li>
+		<li data-tab-info="main"><b>Основное</b> – показано основное (плановое) расписание на 1 или 2 недели в зависимости от традиций и специфики учебного заведения. Это расписание составляется в начале семестра (четверти) и является лишь основой или планом.</li>
+		<li data-tab-info="totals"><b>Итоги</b> – итоги по выполнению нагрузки. Особенно актуально для учебных заведений, в которых ведётся учёт фактически проведённых учебных занятий. С помощью гиперссылок на странице итогов можно открыть Журнал занятий, где каждая строка – это одно занятие. Данный режим позволяет проверить правильность заполнения классного журнала.</li>
+		</ul>
+
+		<p>Основное и текущее расписание на этих страницах для удобства представлено по <b>группам</b> (классам), <b>преподавателям</b> (учителям), <b>аудиториям</b> – для этого в верхней части страниц сделаны соответствующие гиперссылки. Преподавателям (учителям) будет удобнее просматривать расписание в разрезе преподавателей (учителей), а учащимся – в разрезе групп (классов). Заведующим лабораториями будет интересно оценить занятость аудиторий в режиме просмотра расписания по аудиториям.<span data-tab-info="totals"> Итоги также сгруппированы по группам (классам), преподавателям (учителям), аудиториям.</span></p>
+		<p>Все страницы <b>взаимосвязаны</b> с помощью гиперссылок. Если в любом расписании навести мышь на фамилию преподавателя (учителя), наименование группы (класса), либо на обозначение аудитории и нажать левую кнопку мыши, то открывается расписание соответствующего объекта (субъекта), а щелчок по наименованию дисциплины (предмета) приводит в <b>Журнал занятий</b>.</p>
+		<p>Данные страницы формируются автоматически программой <b>«Экспресс-расписание»</b>, где нужно выполнить <b>Отчёты – Публикация веб-страниц – Начать</b>. Поскольку после формирования страницы полностью готовы, то для их просмотра требуется всего лишь программа-браузер. Для общего доступа к информации в локальной сети требуется открыть общий доступ на чтение к папке с файлами страниц (по умолчанию это папка C:\Экспресс-расписание\www на компьютере диспетчера).</p>
+		<p style="text-align: right"><i>С уважением к Вам и надеждой на плодотворное сотрудничество, <br>
+		автор и разработчик программы «Экспресс-расписание», П.С. Батищев.</i></p>
+
+		<hr>
+
+		<div class="copy">
+			<span>Copyright © 2002-2026 &middot; <a href="mailto:pbatishev@yandex.ru" class="copy">П.С. Батищев</a> &middot; <a href="https://pbprog.ru/catalog/timetable">Экспресс-расписание</a></span>
+		</div>
+
+	</div>
+</div>
+</body>
+</html>
